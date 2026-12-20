@@ -25,8 +25,8 @@ $this->need("header.php");
                 } ?>
             </div>
         </div>
-        <div class="matecho-article-cover mb-8 md:rounded-xl transition block h-240px w-full overflow-hidden bg-center bg-cover"
-            style="background-image: url('<?php Matecho::cover($this); ?>')">
+        <div class="matecho-article-cover mb-8 md:rounded-xl transition block h-240px w-full overflow-hidden matecho-image-loading">
+            <img src="<?php Matecho::cover($this); ?>">
         </div>
         <div class="w-full px-4 box-border">
             <div class="flex gap-2">
@@ -180,5 +180,6 @@ $this->need("header.php");
 <?php
 Matecho::commentAntiSpam($this);
 $this->need("footer.php");
+
 
 ?>

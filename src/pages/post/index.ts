@@ -8,6 +8,7 @@ import "virtual:components/post";
 
 import "mdui/components/button-icon";
 import "@mdui/icons/copy-all";
+import { handleImageLoading } from "@/utils/image-loading";
 
 function initFancybox(container: HTMLElement) {
   return Promise.all([
@@ -180,6 +181,7 @@ function initArticle(article: HTMLElement, _heavyOpDelay?: Promise<void>) {
 
 export function init(el: HTMLElement) {
   initComments(el);
+  handleImageLoading(el.querySelector(".matecho-image-loading"));
   const article = el.querySelector<HTMLElement>("article.mdui-prose");
   if (article) {
     if (el.classList.contains("slide-in")) {

@@ -1,10 +1,25 @@
 import "virtual:components/index";
 import "@/style/index.less";
+import { handleImageLoading } from "@/utils/image-loading";
+
+async function fadeOutElement(el: HTMLElement): Promise<void> {
+  return new Promise(resolve => {
+    el.style.opacity = "1";
+    el.style.transition = "opacity .3s";
+    el.addEventListener("transitionend", () => {
+      resolve();
+    });
+    requestAnimationFrame(() => {
+      el.style.opacity = "0";
+    });
+  });
+}
 
 export function init() {
   document
     .querySelectorAll("mdui-card.matecho-article-card")
     .forEach(parent => {
+      if (!(parent instanceof HTMLElement)) return;
       if (parent.getAttribute("data-article-hidden") !== null) {
         return;
       }
@@ -57,16 +72,13 @@ export function init() {
             () => {
               abort.abort();
               parent.after(placeholder);
-              Object.assign((parent as HTMLElement).style, {
+              Object.assign(parent.style, {
                 height: pSize.height + "px",
                 width: pSize.width + "px",
                 left: pSize.left + "px",
                 top: pSize.top + "px"
               });
-              (parent as HTMLElement).style.setProperty(
-                "--fixed-size",
-                pSize.width + "px"
-              );
+              parent.style.setProperty("--fixed-size", pSize.width + "px");
               parent.classList.add("matecho-article-card__animating");
               if (pSize.top < 220) {
                 parent.classList.add("matecho-article-card__reverse");
@@ -76,7 +88,7 @@ export function init() {
               let newTop = 0;
               requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                  Object.assign((parent as HTMLElement).style, {
+                  Object.assign(parent.style, {
                     height: "",
                     width: "",
                     left: "",
@@ -84,7 +96,7 @@ export function init() {
                   });
                 });
               });
-              (parent as HTMLElement).style.position = "absolute";
+              parent.style.position = "absolute";
               const articleMain = document.querySelector("#matecho-pjax-main");
               if (
                 !articleMain ||
@@ -113,7 +125,9 @@ export function init() {
               document.querySelector("#matecho-pjax-main")?.addEventListener(
                 "animationend",
                 () => {
-                  parent.remove();
+                  void fadeOutElement(parent).then(() => {
+                    parent.remove();
+                  });
                   ob.disconnect();
                   document.body.classList.remove(
                     "matecho-article-animation__running"
@@ -129,5 +143,6 @@ export function init() {
         },
         { passive: true }
       );
+      handleImageLoading(parent.querySelector(".matecho-image-loading"));
     });
 }
