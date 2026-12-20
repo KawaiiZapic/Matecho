@@ -4,8 +4,6 @@
     "module": "NodeNext",
     "target": "ESNext",
     "lib": ["ESNext"],
-    "moduleResolution": "node",
-    "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "allowJs": true,
     "checkJs": false

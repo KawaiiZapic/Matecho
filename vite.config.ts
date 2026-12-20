@@ -1,15 +1,14 @@
-import type { UserConfig } from "vite";
-import { defineConfig } from "vite";
+import { defineConfig, type ConfigEnv, type UserConfig } from "vite";
 import unocss from "unocss/vite";
 import fg from "fast-glob";
-import Matecho, { type MatechoBuildOptions } from "./plugins/Matecho";
-import PrismJS from "./plugins/Prism";
-import UnoCSSClassMangle from "./plugins/UnoCSSClassMangle";
+import Matecho, { type MatechoBuildOptions } from "./plugins/Matecho.ts";
+import PrismJS from "./plugins/Prism.ts";
+import UnoCSSClassMangle from "./plugins/UnoCSSClassMangle.ts";
 import fs from "node:fs";
 import zlib from "node:zlib";
-import packageJson from "./package.json";
+import packageJson from "./package.json" with { type: "json" };
 
-export default defineConfig(async env => {
+export default defineConfig(async (env: ConfigEnv): Promise<UserConfig> => {
   let MatechoConfig: MatechoBuildOptions = {
     PrismLanguages: [],
     ExtraMaterialIcons: []
@@ -19,7 +18,7 @@ export default defineConfig(async env => {
       ...MatechoConfig,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore dynamic imported module
-      ...(((await import("./matecho.config")) as unknown)
+      ...(((await import("./matecho.config.ts")) as unknown)
         .default as Partial<MatechoBuildOptions>)
     };
   } catch (_) {
@@ -28,6 +27,7 @@ export default defineConfig(async env => {
 
   const isProd = env.mode === "production";
   const isBuild = env.command === "build";
+  const __dirname = import.meta.dirname;
   let COMMIT_ID = "unknown";
   try {
     let id = fs
@@ -179,5 +179,5 @@ export default defineConfig(async env => {
       __BUILD_COMMIT_ID__: JSON.stringify(COMMIT_ID)
     },
     base: isBuild ? "/usr/themes/Matecho" : "/"
-  } as UserConfig;
+  };
 });

@@ -1,8 +1,7 @@
 diff --git a/dist/contrib/auto-render.mjs b/dist/contrib/auto-render.mjs
-index 7bd38c6c360f5598696add12a71103d9e696834a..2a35e0a4e2b7f4f14512c176f486f2ff805d5afe 100644
 --- a/dist/contrib/auto-render.mjs
 +++ b/dist/contrib/auto-render.mjs
-@@ -119,7 +119,7 @@ var _renderElem = function renderElem(elem, optionsCopy) {
+@@ -119,7 +119,7 @@
        var textContentConcat = (_childNode$textConten = childNode.textContent) != null ? _childNode$textConten : "";
        var sibling = childNode.nextSibling;
        var nSiblings = 0;

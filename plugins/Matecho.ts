@@ -1,5 +1,5 @@
 import { type ConfigEnv, type Plugin } from "vite";
-import { hash } from "./UnoCSSClassMangle";
+import { hash } from "./UnoCSSClassMangle.ts";
 import { getUserAgentRegex } from "browserslist-useragent-regexp";
 import { copyFile, cp, readFile, rm, mkdir } from "node:fs/promises";
 import HttpProxy from "http-proxy";

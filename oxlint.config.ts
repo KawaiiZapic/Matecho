@@ -2,7 +2,7 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   plugins: ["typescript", "unicorn", "promise", "import"],
-  jsPlugins: ["@unocss/eslint-plugin"],
+  jsPlugins: [{ name: "@unocss", specifier: "@unocss/eslint-plugin" }],
   categories: {
     correctness: "off"
   },

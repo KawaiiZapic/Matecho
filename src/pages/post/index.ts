@@ -70,7 +70,8 @@ export async function initMermaid(
     lazyLoad: true
   });
   mermaid.initialize({
-    startOnLoad: false
+    startOnLoad: false,
+    layout: "dagre"
   });
   await heavyOpDelay;
   return mermaid.run({

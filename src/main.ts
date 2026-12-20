@@ -177,9 +177,9 @@ function initOnce() {
     drawer.open = false;
   });
 
-  document.addEventListener("pjax:success", (() => {
+  document.addEventListener("pjax:success", () => {
     void init();
-  }) as EventListener);
+  });
 
   document.addEventListener("pjax:complete", e => {
     const scrollPos = (e as PjaxEvent).scrollPos;

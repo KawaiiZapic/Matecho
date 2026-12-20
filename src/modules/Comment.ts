@@ -22,7 +22,7 @@ export async function sendComment(
   const resp = await req.text();
   const root = Object.assign(document.createElement("html"), {
     innerHTML: resp
-  }) as HTMLHtmlElement;
+  });
   if (req.status === 200) {
     return {
       root,
