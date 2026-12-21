@@ -455,6 +455,16 @@ pre.output {
   }
 }
 
+.matecho-code-block-fade {
+  & * {
+    transition: color 0.3s;
+  }
+
+  &.fading * {
+    color: inherit !important;
+  }
+}
+
 @media (width < (@breakpoint-md + 20px * 2)) {
   .m-enhanced-markdown {
     h1,

@@ -12,6 +12,8 @@ import { openSnackbar } from "@/utils/global";
 import "@mdui/icons/play-arrow.js";
 import { $, dialog } from "mdui";
 
+const raf = () => new Promise(r => requestAnimationFrame(r));
+
 const glotLangAliasMap: Record<string, string> = {
   asm: "assembly",
   sh: "bash",
@@ -339,6 +341,8 @@ export async function initPrism(
   heavyOpDelay: Promise<void>
 ) {
   if (!PrismInst) {
+    // @ts-expect-error Window has no Prism property; skip a global declaration for this one-off setup.
+    window.Prism = { manual: true };
     await Promise.all([
       import("@/style/prism.less"),
       import("virtual:prismjs").then(({ default: Prism }) => {
@@ -348,7 +352,15 @@ export async function initPrism(
     ]);
   }
   await heavyOpDelay;
-  PrismInst.highlightAllUnder(container);
+  const blocks = container.querySelectorAll<HTMLPreElement>(
+    "pre code[class*=lang-]"
+  );
+  for (const el of blocks) {
+    el.classList.add("matecho-code-block-fade", "fading");
+    PrismInst.highlightElement(el);
+    await raf();
+    el.classList.remove("fading");
+  }
 }
 type UsedThemes = "solarized-light" | "solarized-dark";
 let shikiInst: HighlighterGeneric<BundledLanguage, UsedThemes>;
@@ -394,10 +406,10 @@ export async function initShiki(
 
   await shikiInst.loadLanguage(...Array.from(requireLangs));
   await heavyOpDelay;
-  blocks.forEach(el => {
-    if (el.parentElement?.classList.contains("shiki")) return;
+  for (const el of blocks) {
+    if (el.parentElement?.classList.contains("shiki")) continue;
     const lang = /lang-(\w+)/.exec(el.className)?.[1];
-    if (!lang) return;
+    if (!lang) continue;
     const result = shikiInst.codeToHtml(el.innerText, {
       lang,
       themes: {
@@ -407,7 +419,10 @@ export async function initShiki(
     });
     const wp = document.createElement("div");
     wp.innerHTML = result;
+    el.classList.add("matecho-code-block-fade", "fading");
     el.innerHTML = wp.querySelector("code")!.innerHTML;
     el.parentElement!.classList.add("shiki");
-  });
+    await raf();
+    el.classList.remove("fading");
+  }
 }

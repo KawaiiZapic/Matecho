@@ -156,7 +156,6 @@ function initArticle(article: HTMLElement, _heavyOpDelay?: Promise<void>) {
     } else if (Highlighter == "Shiki") {
       void initShiki(article, heavyOpDelay);
     }
-    void heavyOpDelay.then(() => {});
   }
   if (FancyBox && article.querySelector("img")) {
     void initFancybox(article);
