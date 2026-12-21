@@ -152,7 +152,8 @@ export default (config?: MatechoPluginConfig): Plugin => {
       const typechoBase = "node_modules/.cache/typecho";
       const createPhpServer = () => {
         const phpServer = spawn("php", ["-S", "127.0.0.1:11451"], {
-          cwd: typechoBase
+          cwd: typechoBase,
+          stdio: ["ignore", "ignore", "ignore"]
         });
         phpServer.on("exit", () => {
           const code = phpServer?.exitCode;
