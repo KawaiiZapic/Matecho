@@ -199,32 +199,39 @@ pre.line-numbers {
   }
 }
 
-pre.mermaid[data-processed=""] {
-  height: 120px;
-  font-size: 0 !important;
-  overflow: hidden;
-  user-select: none;
-  background-color: rgb(var(--mdui-color-surface-container));
-  border-radius: var(--mdui-shape-corner-extra-small);
-  color: rgb(var(--mdui-color-on-surface-container));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.5rem;
+pre.mermaid {
+  text-align: center;
 
-  &::after {
-    content: "正在加载Mermaid...";
-    font-size: 1rem;
-    opacity: 0.6;
+  & > svg {
+    display: block;
+    margin-inline: auto;
+  }
+
+  &.matecho-image-loading {
+    border-radius: var(--mdui-shape-corner-small);
+
+    &,
+    & svg {
+      transition: 0.3s;
+    }
+
+    &:not(.animating) {
+      background-color: transparent;
+    }
+  }
+
+  /* .matecho-image-loading.animating */
+  &.animating {
+    height: 180px;
+
+    & > svg {
+      opacity: 0;
+    }
   }
 
   &:first-child {
     margin-top: 0;
   }
-}
-
-pre.mermaid[data-processed="true"] {
-  text-align: center;
 
   & [id^="container-mermaid"][style*="flex"] {
     justify-content: center;

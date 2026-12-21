@@ -57,11 +57,13 @@ export async function initMermaid(
     "pre > code.lang-mermaid"
   );
   const mapNodes = Array.from(nodes).map(node => {
-    const parent = node.parentElement!;
-    parent.classList.add("mermaid");
-    parent.setAttribute("data-processed", "");
-    parent.innerHTML = node.innerHTML || "";
-    return parent;
+    const wrapper = node.parentElement!;
+    wrapper.innerHTML = "";
+    wrapper.classList.add("matecho-image-loading", "animating", "mermaid");
+    return {
+      wrapper,
+      code: node.innerText
+    };
   });
   const [{ default: mermaid }, { default: ZenUML }] = await Promise.all([
     import("mermaid"),
@@ -75,9 +77,25 @@ export async function initMermaid(
     layout: "dagre"
   });
   await heavyOpDelay;
-  return mermaid.run({
-    nodes: mapNodes
-  });
+  let id = 0;
+  for (const { code, wrapper } of mapNodes) {
+    const result = await mermaid.render("m-mermaid-" + ++id, code, wrapper);
+    wrapper.innerHTML = result.svg;
+    const rect = wrapper.firstElementChild!.getBoundingClientRect();
+    const isVisible =
+      !document.hidden && rect.bottom > 0 && rect.top < window.innerHeight;
+
+    if (isVisible) {
+      setTimeout(() => {
+        wrapper.style.height = "";
+        wrapper.classList.remove("matecho-image-loading");
+      }, 300);
+      wrapper.style.height = `${rect.height}px`;
+    } else {
+      wrapper.classList.remove("matecho-image-loading");
+    }
+    wrapper.classList.remove("animating");
+  }
 }
 
 function countMoney(str: string) {
