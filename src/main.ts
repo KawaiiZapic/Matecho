@@ -128,6 +128,7 @@ function initOnce() {
 
   let PjaxBackward = false;
   let cleanUpCb: void | ((el: HTMLElement) => unknown) = void 0;
+  let currentTitle = "";
 
   mGlobal.pjax = new Pjax({
     elements: "a[href]:not([target]), form[action]",
@@ -140,6 +141,10 @@ function initOnce() {
     ],
     cacheBust: false,
     switches: {
+      "head > title": function (oldEl, el) {
+        currentTitle = (el as HTMLTitleElement).text;
+        this.onSwitch(oldEl, el);
+      },
       "meta[name=matecho-template]": function (oldEl: Element, el: Element) {
         signal.resolve((el as HTMLMetaElement).content);
         oldEl.replaceWith(el);
@@ -178,6 +183,8 @@ function initOnce() {
   });
 
   document.addEventListener("pjax:success", () => {
+    // Updating the title before pushState would rename the previous entry.
+    document.title = currentTitle;
     void init();
   });
 
