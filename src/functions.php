@@ -436,7 +436,7 @@ class Matecho {
     } else {
       $hash = "000000000000000000000000000000000000000000000000000000";
     }
-    echo "$options->GravatarURL${hash}?s=${size}&d=mp&r=${rating}";
+    echo "$options->GravatarURL{$hash}?s={$size}&d=mp&r={$rating}";
   }
 
   static function GravatarSrcSet(
@@ -456,7 +456,7 @@ class Matecho {
     $result = [];
     foreach ($scales as $scale) {
       $size = $baseSize * $scale;
-      $result[] = "${baseUrl}${hash}?s=${size}&d=mp&r=${rating} ${scale}x";
+      $result[] = "{$baseUrl}{$hash}?s={$size}&d=mp&r={$rating} {$scale}x";
     }
     echo join(",", $result);
   }
@@ -906,7 +906,7 @@ class Matecho {
   }
 
   static function commentAntiSpam(Archive $archive) {
-    if ($archive->options->commentsAntiSpam) { ?>
+    if ($archive->options && $archive->options->commentsAntiSpam) { ?>
       <script type="text/javascript">
           (function () {
               ['scroll', 'mousemove', 'keyup', 'touchstart'].map(v =>
