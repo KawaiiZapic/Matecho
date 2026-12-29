@@ -4,7 +4,6 @@ allowBuilds:
 patchedDependencies:
   pjax@0.2.8: patches/pjax@0.2.8.patch
   katex@0.19.1: patches/katex@0.19.1.patch
-  mermaid@12.4.1: patches/mermaid@12.4.1.patch
 update:
   ignoreDeps:
     - "@types/jquery"

@@ -183,7 +183,6 @@ settings:
 
 patchedDependencies:
   katex@0.19.1: 9fe67dbb1ff5fb581b45745e0ce9b5e81c33523106463c50e3ec809b3efc4ba9
-  mermaid@12.4.1: 9602097a5f98ac9a96e801802c19d8c2770e69bb0b60e4e1daa036b2a311b9b7
   pjax@0.2.8: 292a19abdde9cd84677257a04c7f9dbf40615e2bf0719657cf10ecb6ce51f5ca
 
 importers:
@@ -198,7 +197,7 @@ importers:
         version: 1.0.4
       '@mermaid-js/mermaid-zenuml':
         specifier: ^1.0.1
-        version: 1.0.1(mermaid@12.4.1(patch_hash=9602097a5f98ac9a96e801802c19d8c2770e69bb0b60e4e1daa036b2a311b9b7))(tailwindcss@4.3.5)
+        version: 1.0.1(mermaid@12.4.1)(tailwindcss@4.3.5)
       '@prettier/plugin-oxc':
         specifier: ^0.2.5
         version: 0.2.5
@@ -261,7 +260,7 @@ importers:
         version: 2.1.5
       mermaid:
         specifier: ^12.4.1
-        version: 12.4.1(patch_hash=9602097a5f98ac9a96e801802c19d8c2770e69bb0b60e4e1daa036b2a311b9b7)
+        version: 12.4.1
       nprogress:
         specifier: ^0.2.0
         version: 0.2.0
@@ -3379,10 +3378,10 @@ snapshots:
       ssr-window: 5.0.1
       tslib: 2.9.1
 
-  '@mermaid-js/mermaid-zenuml@1.0.1(mermaid@12.4.1(patch_hash=9602097a5f98ac9a96e801802c19d8c2770e69bb0b60e4e1daa036b2a311b9b7))(tailwindcss@4.3.5)':
+  '@mermaid-js/mermaid-zenuml@1.0.1(mermaid@12.4.1)(tailwindcss@4.3.5)':
     dependencies:
       '@zenuml/core': 3.50.1(tailwindcss@4.3.5)
-      mermaid: 12.4.1(patch_hash=9602097a5f98ac9a96e801802c19d8c2770e69bb0b60e4e1daa036b2a311b9b7)
+      mermaid: 12.4.1
     transitivePeerDependencies:
       - '@babel/core'
       - '@babel/template'
@@ -5041,7 +5040,7 @@ snapshots:
 
   merge2@1.4.1: {}
 
-  mermaid@12.4.1(patch_hash=9602097a5f98ac9a96e801802c19d8c2770e69bb0b60e4e1daa036b2a311b9b7):
+  mermaid@12.4.1:
     dependencies:
       '@braintree/sanitize-url': 7.1.2
       '@iconify/utils': 3.1.8
