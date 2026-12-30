@@ -9,6 +9,7 @@ import "virtual:components/post";
 import "mdui/components/button-icon";
 import "@mdui/icons/copy-all";
 import { handleImageLoading } from "@/utils/image-loading";
+import type { Mermaid } from "mermaid";
 
 function initFancybox(container: HTMLElement) {
   return Promise.all([
@@ -51,32 +52,20 @@ export function initKaTeX(container: HTMLElement, heavyOpDelay: Promise<void>) {
 
 const mermaidSources = new WeakMap<
   HTMLElement,
-  { code: string; dark?: boolean }
+  { id: string; code: string; dark?: boolean }
 >();
-let mermaidModule: ReturnType<typeof loadMermaid> | undefined;
 let mermaidColorScheme: MediaQueryList | undefined;
 let mermaidQueue = Promise.resolve();
 let mermaidId = 0;
 
-async function loadMermaid() {
-  const [{ default: mermaid }, { default: ZenUML }] = await Promise.all([
-    import("mermaid"),
-    import("@mermaid-js/mermaid-zenuml")
-  ]);
-  await mermaid.registerExternalDiagrams([ZenUML], {
-    lazyLoad: true
-  });
-  return mermaid;
-}
-
 function renderMermaid(
+  mermaid: Mermaid,
   wrappers: Iterable<HTMLElement>,
   colorScheme: MediaQueryList,
-  isThemeChange = false
+  themeChange = false
 ) {
-  // Mermaid uses shared configuration. Keep initialize and each batch together.
+  // Mermaid shares its configuration across diagrams.
   const job = mermaidQueue.then(async () => {
-    const mermaid = await (mermaidModule ??= loadMermaid());
     const dark = colorScheme.matches;
     mermaid.initialize({
       startOnLoad: false,
@@ -85,56 +74,33 @@ function renderMermaid(
     });
     for (const wrapper of wrappers) {
       const source = mermaidSources.get(wrapper);
-      if (!wrapper.isConnected || !source || source.dark === dark) continue;
+      if (!source || !wrapper.isConnected || source.dark === dark) continue;
       const firstRender = source.dark === undefined;
-      if (isThemeChange && firstRender) continue;
+      if (themeChange && firstRender) continue;
+      const result = await mermaid.render(source.id, source.code, wrapper);
+      if (!wrapper.isConnected || mermaidSources.get(wrapper) !== source)
+        continue;
+      wrapper.innerHTML = result.svg;
+      source.dark = dark;
+      if (!firstRender) continue;
 
-      // Keep the previous SVG visible while Mermaid uses a temporary DOM node.
-      const staging = document.createElement("div");
-      staging.style.position = "absolute";
-      staging.style.visibility = "hidden";
-      wrapper.appendChild(staging);
-      try {
-        const result = await mermaid.render(
-          "m-mermaid-" + ++mermaidId,
-          source.code,
-          staging
-        );
-        if (!wrapper.isConnected || mermaidSources.get(wrapper) !== source)
-          continue;
-        wrapper.innerHTML = result.svg;
-        source.dark = dark;
-        if (firstRender) {
-          const rect = wrapper.firstElementChild!.getBoundingClientRect();
-          const isVisible =
-            !document.hidden &&
-            rect.bottom > 0 &&
-            rect.top < window.innerHeight;
+      const rect = wrapper.firstElementChild!.getBoundingClientRect();
+      const isVisible =
+        !document.hidden && rect.bottom > 0 && rect.top < window.innerHeight;
 
-          if (isVisible) {
-            setTimeout(() => {
-              if (mermaidSources.get(wrapper) !== source) return;
-              wrapper.style.height = "";
-              wrapper.classList.remove("matecho-image-loading");
-            }, 300);
-            wrapper.style.height = `${rect.height}px`;
-          } else {
-            wrapper.classList.remove("matecho-image-loading");
-          }
-          wrapper.classList.remove("animating");
-        }
-      } catch (error) {
-        if (firstRender && mermaidSources.get(wrapper) === source) {
-          wrapper.textContent = source.code;
-          wrapper.classList.remove("matecho-image-loading", "animating");
-        }
-        console.error(error);
-      } finally {
-        staging.remove();
+      if (isVisible) {
+        setTimeout(() => {
+          wrapper.style.height = "";
+          wrapper.classList.remove("matecho-image-loading");
+        }, 300);
+        wrapper.style.height = `${rect.height}px`;
+      } else {
+        wrapper.classList.remove("matecho-image-loading");
       }
+      wrapper.classList.remove("animating");
     }
   });
-  mermaidQueue = job.catch(error => console.error(error));
+  mermaidQueue = job.catch(() => {});
   return job;
 }
 
@@ -145,35 +111,43 @@ export async function initMermaid(
   const nodes = container.querySelectorAll<HTMLElement>(
     "pre > code.lang-mermaid"
   );
-  if (!nodes.length) return;
-  const wrappers = Array.from(nodes, node => {
+  const wrappers = Array.from(nodes).map(node => {
     const wrapper = node.parentElement!;
-    mermaidSources.set(wrapper, { code: node.innerText });
+    mermaidSources.set(wrapper, {
+      id: "m-mermaid-" + ++mermaidId,
+      code: node.innerText
+    });
     wrapper.innerHTML = "";
     wrapper.classList.add("matecho-image-loading", "animating", "mermaid");
     return wrapper;
   });
-
+  const [{ default: mermaid }, { default: ZenUML }] = await Promise.all([
+    import("mermaid"),
+    import("@mermaid-js/mermaid-zenuml")
+  ]);
+  await mermaid.registerExternalDiagrams([ZenUML], {
+    lazyLoad: true
+  });
+  mermaid.startOnLoad = false;
+  await heavyOpDelay;
   if (!mermaidColorScheme) {
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const changeTheme = () => {
+    const handleThemeChange = () => {
       void renderMermaid(
+        mermaid,
         document.querySelectorAll<HTMLElement>("pre.mermaid"),
         colorScheme,
         true
-      );
+      ).catch(error => console.error(error));
     };
     if (typeof colorScheme.addEventListener === "function") {
-      colorScheme.addEventListener("change", changeTheme);
+      colorScheme.addEventListener("change", handleThemeChange);
     } else {
-      colorScheme.addListener(changeTheme);
+      colorScheme.addListener(handleThemeChange);
     }
     mermaidColorScheme = colorScheme;
   }
-  // Start loading before the page transition finishes.
-  mermaidModule ??= loadMermaid();
-  await Promise.all([mermaidModule, heavyOpDelay]);
-  await renderMermaid(wrappers, mermaidColorScheme);
+  await renderMermaid(mermaid, wrappers, mermaidColorScheme);
 }
 
 function countMoney(str: string) {
