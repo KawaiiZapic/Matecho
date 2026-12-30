@@ -9,6 +9,7 @@ import "virtual:components/post";
 import "mdui/components/button-icon";
 import "@mdui/icons/copy-all";
 import { handleImageLoading } from "@/utils/image-loading";
+import type { Mermaid } from "mermaid";
 
 function initFancybox(container: HTMLElement) {
   return Promise.all([
@@ -49,6 +50,60 @@ export function initKaTeX(container: HTMLElement, heavyOpDelay: Promise<void>) {
   ]);
 }
 
+const mermaidSources = new WeakMap<
+  HTMLElement,
+  { id: string; code: string; dark?: boolean }
+>();
+let mermaidColorScheme: MediaQueryList | undefined;
+let mermaidQueue = Promise.resolve();
+let mermaidId = 0;
+
+function renderMermaid(
+  mermaid: Mermaid,
+  wrappers: Iterable<HTMLElement>,
+  colorScheme: MediaQueryList,
+  themeChange = false
+) {
+  // Mermaid shares its configuration across diagrams.
+  const job = mermaidQueue.then(async () => {
+    const dark = colorScheme.matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      layout: "dagre",
+      theme: dark ? "dark" : undefined
+    });
+    for (const wrapper of wrappers) {
+      const source = mermaidSources.get(wrapper);
+      if (!source || !wrapper.isConnected || source.dark === dark) continue;
+      const firstRender = source.dark === undefined;
+      if (themeChange && firstRender) continue;
+      const result = await mermaid.render(source.id, source.code, wrapper);
+      if (!wrapper.isConnected || mermaidSources.get(wrapper) !== source)
+        continue;
+      wrapper.innerHTML = result.svg;
+      source.dark = dark;
+      if (!firstRender) continue;
+
+      const rect = wrapper.firstElementChild!.getBoundingClientRect();
+      const isVisible =
+        !document.hidden && rect.bottom > 0 && rect.top < window.innerHeight;
+
+      if (isVisible) {
+        setTimeout(() => {
+          wrapper.style.height = "";
+          wrapper.classList.remove("matecho-image-loading");
+        }, 300);
+        wrapper.style.height = `${rect.height}px`;
+      } else {
+        wrapper.classList.remove("matecho-image-loading");
+      }
+      wrapper.classList.remove("animating");
+    }
+  });
+  mermaidQueue = job.catch(() => {});
+  return job;
+}
+
 export async function initMermaid(
   container: HTMLElement,
   heavyOpDelay: Promise<void>
@@ -56,14 +111,15 @@ export async function initMermaid(
   const nodes = container.querySelectorAll<HTMLElement>(
     "pre > code.lang-mermaid"
   );
-  const mapNodes = Array.from(nodes).map(node => {
+  const wrappers = Array.from(nodes).map(node => {
     const wrapper = node.parentElement!;
+    mermaidSources.set(wrapper, {
+      id: "m-mermaid-" + ++mermaidId,
+      code: node.innerText
+    });
     wrapper.innerHTML = "";
     wrapper.classList.add("matecho-image-loading", "animating", "mermaid");
-    return {
-      wrapper,
-      code: node.innerText
-    };
+    return wrapper;
   });
   const [{ default: mermaid }, { default: ZenUML }] = await Promise.all([
     import("mermaid"),
@@ -72,30 +128,26 @@ export async function initMermaid(
   await mermaid.registerExternalDiagrams([ZenUML], {
     lazyLoad: true
   });
-  mermaid.initialize({
-    startOnLoad: false,
-    layout: "dagre"
-  });
+  mermaid.startOnLoad = false;
   await heavyOpDelay;
-  let id = 0;
-  for (const { code, wrapper } of mapNodes) {
-    const result = await mermaid.render("m-mermaid-" + ++id, code, wrapper);
-    wrapper.innerHTML = result.svg;
-    const rect = wrapper.firstElementChild!.getBoundingClientRect();
-    const isVisible =
-      !document.hidden && rect.bottom > 0 && rect.top < window.innerHeight;
-
-    if (isVisible) {
-      setTimeout(() => {
-        wrapper.style.height = "";
-        wrapper.classList.remove("matecho-image-loading");
-      }, 300);
-      wrapper.style.height = `${rect.height}px`;
+  if (!mermaidColorScheme) {
+    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleThemeChange = () => {
+      void renderMermaid(
+        mermaid,
+        document.querySelectorAll<HTMLElement>("pre.mermaid"),
+        colorScheme,
+        true
+      ).catch(error => console.error(error));
+    };
+    if (typeof colorScheme.addEventListener === "function") {
+      colorScheme.addEventListener("change", handleThemeChange);
     } else {
-      wrapper.classList.remove("matecho-image-loading");
+      colorScheme.addListener(handleThemeChange);
     }
-    wrapper.classList.remove("animating");
+    mermaidColorScheme = colorScheme;
   }
+  await renderMermaid(mermaid, wrappers, mermaidColorScheme);
 }
 
 function countMoney(str: string) {
